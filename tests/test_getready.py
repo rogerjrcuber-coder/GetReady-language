@@ -23,19 +23,24 @@ print(user.name + ": " + user.jobs.length)
 
     def test_function_loop_and_condition(self):
         env, output = self.execute('''
-function double(value):
+function double(value) {
     return value * 2
+}
 let total = 0
-for number in range(4):
+for number in range(4) {
     total = total + double(number)
-if total == 12:
+}
+if total == 12 {
     print("ready")
+}
 ''')
         self.assertEqual(env.get("total"), 12)
         self.assertEqual(output, "ready\n")
 
-    def test_bad_indentation_is_reported(self):
-        with self.assertRaises(GetReadyError): run("if true:\n  let x = 1\n let y = 2\n")
+    def test_indentation_has_no_meaning(self):
+        env, _ = self.execute("if true {\nlet x = 1\n    let y = 2\n}\n")
+        self.assertEqual(env.get("x"), 1)
+        self.assertEqual(env.get("y"), 2)
 
 
 if __name__ == "__main__": unittest.main()

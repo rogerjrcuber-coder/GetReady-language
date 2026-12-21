@@ -1,14 +1,15 @@
 # GetReady
 
-GetReady is a small, approachable programming language: Python-like blocks and
-JavaScript-like containers.
+GetReady is a small, approachable programming language with JavaScript-like
+containers and brace-delimited blocks. Indentation is only for readability.
 
 ```getready
 let person = { name: "Riley", tasks: [] }
 person.tasks.push("learn GetReady")
 
-if person.tasks.length > 0:
+if person.tasks.length > 0 {
     print(person.name + " is ready!")
+}
 ```
 
 ## Run a program
@@ -46,19 +47,24 @@ simple keys and bracket access for any key: `user["name"]`.
 
 ### Control flow and functions
 
-Blocks are indented, as in Python.
+Blocks use braces, as in JavaScript. Whitespace and indentation do not change
+what the program means. Put statements on separate lines or separate them with
+semicolons.
 
 ```getready
-function greeting(name):
+function greeting(name) {
     return "Hello, " + name
+}
 
-for step in steps:
+for step in steps {
     print(greeting(step))
+}
 
-if steps.length >= 3:
+if steps.length >= 3 {
     print("ready")
-else:
+} else {
     print("not ready")
+}
 ```
 
 Supported statements are `let`, assignment, `if`/`else`, `while`, `for`,

@@ -23,22 +23,13 @@ KEYWORDS = {"let", "if", "else", "while", "for", "in", "function", "return",
 
 
 def lex(source: str) -> list[Token]:
-    tokens, indent_stack = [], [0]
+    tokens = []
     lines = source.splitlines()
     for line_no, raw in enumerate(lines, 1):
         content = raw.split("#", 1)[0].rstrip()
         if not content.strip():
             continue
-        spaces = len(content) - len(content.lstrip(" "))
-        if "\t" in content[:len(raw) - len(raw.lstrip())]:
-            raise GetReadyError(f"line {line_no}: use spaces, not tabs, for indentation")
-        if spaces > indent_stack[-1]:
-            indent_stack.append(spaces); tokens.append(Token("INDENT", None, line_no, 1))
-        while spaces < indent_stack[-1]:
-            indent_stack.pop(); tokens.append(Token("DEDENT", None, line_no, 1))
-        if spaces != indent_stack[-1]:
-            raise GetReadyError(f"line {line_no}: indentation does not match an outer block")
-        i = spaces
+        i = 0
         while i < len(content):
             char = content[i]
             if char.isspace(): i += 1; continue
@@ -65,13 +56,11 @@ def lex(source: str) -> list[Token]:
             pair = content[i:i+2]
             if pair in {"==", "!=", "<=", ">=", "//"}:
                 tokens.append(Token(pair, pair, line_no, i + 1)); i += 2; continue
-            if char in "+-*/%=<>():,.[ ]{}":
+            if char in "+-*/%=<>():,.[ ]{};":
                 if char != " ": tokens.append(Token(char, char, line_no, i + 1))
                 i += 1; continue
             raise GetReadyError(f"line {line_no}: unexpected character {char!r}")
         tokens.append(Token("NEWLINE", None, line_no, len(content) + 1))
-    while len(indent_stack) > 1:
-        indent_stack.pop(); tokens.append(Token("DEDENT", None, len(lines) + 1, 1))
     tokens.append(Token("EOF", None, len(lines) + 1, 1))
     return tokens
 
@@ -87,20 +76,28 @@ class Parser:
         t = self.tokens[self.at]; raise GetReadyError(f"line {t.line}, column {t.column}: {message}")
     def optional_newlines(self):
         while self.peek("NEWLINE"): self.take()
+    def optional_separators(self):
+        while self.peek("NEWLINE", ";"): self.take()
+    def end_statement(self):
+        if self.peek("NEWLINE", ";"):
+            self.optional_separators()
+        elif not self.peek("}", "EOF"):
+            self.fail("expected a newline, semicolon, or closing brace")
     def parse(self):
-        body = []; self.optional_newlines()
-        while not self.peek("EOF"): body.append(self.statement()); self.optional_newlines()
+        body = []; self.optional_separators()
+        while not self.peek("EOF"): body.append(self.statement()); self.optional_separators()
         return ("block", body)
     def suite(self):
-        self.take(":"); self.take("NEWLINE"); self.take("INDENT"); self.optional_newlines()
+        self.take("{"); self.optional_separators()
         body = []
-        while not self.peek("DEDENT", "EOF"): body.append(self.statement()); self.optional_newlines()
-        self.take("DEDENT"); return ("block", body)
+        while not self.peek("}", "EOF"): body.append(self.statement()); self.optional_separators()
+        self.take("}"); return ("block", body)
     def statement(self):
         if self.peek("LET"):
-            self.take(); name = self.take("NAME").value; self.take("="); value = self.expression(); self.take("NEWLINE"); return ("let", name, value)
+            self.take(); name = self.take("NAME").value; self.take("="); value = self.expression(); self.end_statement(); return ("let", name, value)
         if self.peek("IF"):
             self.take(); condition = self.expression(); yes = self.suite(); no = None
+            self.optional_separators()
             if self.peek("ELSE"): self.take(); no = self.suite()
             return ("if", condition, yes, no)
         if self.peek("WHILE"):
@@ -114,12 +111,12 @@ class Parser:
                 while self.peek(","): self.take(); args.append(self.take("NAME").value)
             self.take(")"); return ("function", name, args, self.suite())
         if self.peek("RETURN"):
-            self.take(); value = None if self.peek("NEWLINE") else self.expression(); self.take("NEWLINE"); return ("return", value)
-        if self.peek("BREAK"): self.take(); self.take("NEWLINE"); return ("break",)
+            self.take(); value = None if self.peek("NEWLINE", ";", "}") else self.expression(); self.end_statement(); return ("return", value)
+        if self.peek("BREAK"): self.take(); self.end_statement(); return ("break",)
         left = self.expression()
         if self.peek("="):
-            self.take(); right = self.expression(); self.take("NEWLINE"); return ("assign", left, right)
-        self.take("NEWLINE"); return ("expression", left)
+            self.take(); right = self.expression(); self.end_statement(); return ("assign", left, right)
+        self.end_statement(); return ("expression", left)
     def expression(self, minimum=0):
         left = self.unary()
         powers = {"OR": 1, "AND": 2, "==": 3, "!=": 3, "<": 4, "<=": 4, ">": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "//": 6, "%": 6}
