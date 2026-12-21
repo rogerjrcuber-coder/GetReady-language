@@ -1,0 +1,13 @@
+# A first GetReady program
+let person = { name: "Riley", tasks: [] }
+person.tasks.push("design the language")
+person.tasks.push("write a program")
+
+function describe(task):
+    return "Next: " + task
+
+for task in person.tasks:
+    print(describe(task))
+
+if person.tasks.length >= 2:
+    print(person.name + " is ready!")
