@@ -1,0 +1,34 @@
+{
+  "name": "getready-language",
+  "displayName": "GetReady Language Support",
+  "description": "Syntax highlighting, snippets, and editing support for GetReady.",
+  "version": "0.1.0",
+  "publisher": "rogerjrcuber",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "keywords": ["getready", "language"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "getready",
+        "aliases": ["GetReady", "getready"],
+        "extensions": [".gr"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "getready",
+        "scopeName": "source.getready",
+        "path": "./syntaxes/getready.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "getready",
+        "path": "./snippets/getready.code-snippets"
+      }
+    ]
+  }
+}

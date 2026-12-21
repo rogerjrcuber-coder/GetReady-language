@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "GetReady",
+  "scopeName": "source.getready",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#builtins" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [{ "name": "comment.line.number-sign.getready", "match": "#.*$" }]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.getready", "begin": "\"", "end": "\"", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.getready" }] },
+        { "name": "string.quoted.single.getready", "begin": "'", "end": "'", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.getready" }] }
+      ]
+    },
+    "keywords": {
+      "patterns": [{ "name": "keyword.control.getready", "match": "\\b(let|if|else|while|for|in|function|return|break|and|or|not)\\b" }]
+    },
+    "constants": {
+      "patterns": [{ "name": "constant.language.getready", "match": "\\b(true|false|null)\\b" }]
+    },
+    "builtins": {
+      "patterns": [{ "name": "support.function.getready", "match": "\\b(print|len|range|type|input)\\b" }]
+    },
+    "numbers": {
+      "patterns": [{ "name": "constant.numeric.getready", "match": "\\b\\d+(?:\\.\\d+)?\\b" }]
+    },
+    "operators": {
+      "patterns": [{ "name": "keyword.operator.getready", "match": "==|!=|<=|>=|//|[+\\-*/%=<>]" }]
+    }
+  }
+}

@@ -26,6 +26,14 @@ Run the test suite with:
 python -m unittest discover -s tests
 ```
 
+## Visual Studio Code
+
+The repository includes a VS Code language extension in
+[`vscode-getready`](vscode-getready). It gives `.gr` files syntax highlighting,
+brace matching, auto-closing pairs, and snippets. Open that folder in VS Code
+and press `F5` to try it in an Extension Development Host window. From the
+repository root, `Ctrl+Shift+B` runs the current GetReady file.
+
 ## v0.1 language guide
 
 ### Values and containers
